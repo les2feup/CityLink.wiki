@@ -1,5 +1,3 @@
-# Smart Sensor Actuator
-
 ## Architecture Overview
 
 The **Smart Sensor Actuator (SSA)** project builds on the **W3C Web of Things (WoT)** standard and proposes a **Thing Model (TM)** centric
