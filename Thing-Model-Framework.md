@@ -5,11 +5,128 @@ Every IoT device implementing the Smart Sensor Actuator framework (a.k.a SSA Thi
 
 [[https://github.com/dvalnn/SmartSensorActuator/blob/main/uml/tm_relations.png|alt=Thing Model framework class diagram]]
 
-Represented in the class diagram above, an SSA Thing is an instantiation of its AppTM, which details the Things's application-specific affordances and is composed of two submodels: a Platform TM (PlatTM) and an SSA Embedded Core TM (EmbCTM).
+The class diagram above reflects the relationships between the different types of Thing Models in the SSA framework.
+The relationships between the different types of Thing Models enforce a modular and extensible architecture while capturing as much information as possible about the devices in the network that can then be used for analytics, code generation, and other purposes in the future.
 
-1. The PlatTM models the characteristics of the computational platform running the SSA Thing and its peripherals. For instance, an IoT temperature sensor may be implemented using a Raspberry Pi Pico coupled with an analog temperature sensor, so its PlatTM should be made to reflect that.
+These relations also serve as a top-level architecture for the expected interactions between the different components of the SSA framework and as a guide for the development of the Thing Models themselves.
 
-2. The EmbCTM models the specific instance of the SSA Embedded Core (SSAEmbC) instance running on the IoT device. The EmbCTM dictates the core interaction affordances implemented by the SSA Thing, independent of the specific application. (**TODO: insert wiki link**)
+Generally, Thing Models developed for an SSA Network should be as self-contained as possible, linking to other Thing Models via the "extension" and "import" mechanisms provided by the WoT TD specification.
+This helps to keep the Thing Models modular and reusable across different implementations and to enforce a single source of truth for the application logic and interaction affordances.
+
+Thing Models should also strive for completeness and detail, limiting possible ambiguity when instantiating Thing Descriptions by replacing fields that require instance-specific metadata with placeholders.
+
+Finally, Thing Models should try to decouple affordance definitions from the communication protocol bindings used to interact with the Thing whenever possible.
+This helps the development, maintenance, and reusability of Thing Models while creating more possibilities for semantic filtering and grouping of devices in the network.
+
+## Application Thing Model (AppTM)
+
+An AppTM used to instantiate a Thing Description (TD) for an SSA Thing is composed of two submodels: a Platform TM (PlatTM) and an SSA Embedded Core TM (EmbCTM).
+
+The AppTM may also extend from other Thing Models to inherit common properties or affordances. 
+Additionally, an AppTM can be modeled as a protocol-specific adaptation of a more generic Application TM, designated as "SSA Application Base" in the diagram.
+For instance, an MQTT-specific AppTM can extend a generic AppTM with metadata related to the [MQTT binding protocol template](link here). Things Descriptions that instantiate this composed AppTM will inherit all affordances from the generic AppTM, with the additional metadata required to interact with the Thing via MQTT added on top.
+
+### AppTM Modeling Rules
+
+- The AppTM **must** include at least two entries in the "links" section for the PlatTM and the EmbCTM.
+- The AppTM **must** conform to the same protocol bindings utilized by the EmbCTM, if applicable.
+- The PlatTM link relation **should** be `"tm:submodel"`, and the link instance name **should** be `"platform"`.
+- The EmbCTM link relation **should** be `"tm:submodel"`, and the link instance name **should** be `"SSAEmbC"`.
+- The AppTM **must** include a "title" field to describe the Thing Model.
+- The AppTM **must** include a "version" field to track changes to the model.
+- The AppTM "title" field **should** be unique across the network When converted to lower-kebab-case.
+- The AppTM **must not** include any "id" field, as this is reserved for the EmbCTM to provide a unique identifier template for the Thing.
+
+### AppTM Examples
+
+#### Generic Temperature Sensor Application TM
+
+```json
+{
+    "@context": [
+        "https://www.w3.org/2022/wot/td/v1.1",
+        "https://raw.githubusercontent.com/w3c/wot-binding-templates/refs/heads/main/bindings/protocols/mqtt/context.jsonld"
+    ],
+    "@type": "tm: ThingModel",
+    "title": "Generic Temperature Sensor",
+    "description": "A generic temperature sensor",
+    "version": {
+        "model": "0.1.0"
+    },
+    "properties": {
+        "temperature": {
+            "type": "number",
+            "unit": "degree Celsius",
+            "readOnly": true,
+            "writeOnly": false,
+            "description": "Temperature measured by the sensor"
+        }
+    }
+}
+```
+
+#### MQTT Temperature Sensor Application TM
+
+``` json
+{
+    "@context": [
+        "https://www.w3.org/2022/wot/td/v1.1",
+        "https://raw.githubusercontent.com/w3c/wot-binding-templates/refs/heads/main/bindings/protocols/mqtt/context.jsonld"
+    ],
+    "@type": "tm:ThingModel",
+    "title": "MQTT Temperature Sensor",
+    "version": {
+        "model": "0.1.0"
+    },
+    "links": [
+        {
+            "rel": "tm:submodel",
+            "href": "https://example.org/wot/thing-models/platforms/rpi-pico-w.tm.jsonld",
+            "type": "application/tm+json",
+            "instanceName": "platform"
+        },
+        {
+            "rel": "tm:submodel",
+            "href": "https://example.org/wot/thing-models/ssa-embedded-core/ssa-core.tm.jsonld",
+            "type": "application/tm+json",
+            "instanceName": "SSAEmbC"
+        },
+        {
+            "rel": "tm:extends",
+            "href": "https://example.org/wot/thing-models/generic-temperature-sensor.tm.jsonld",
+            "type": "application/tm+json"
+        }
+    ],
+    "properties": {
+        "temperature": {
+            "observable": true,
+            "forms": [
+                {
+                    "href": "mqtt://{{MQTT_BROKER_ADDR}}",
+                    "mqv:filter": "ssa/{{THING_UUID_V4}}/properties/mqtt-temp-sensor/temperature",
+                    "mqv:retain": true,
+                    "mqv:qos": 1,
+                    "op": [
+                        "readproperty",
+                        "observeproperty",
+                        "unobserveproperty"
+                    ],
+                    "contentType": "application/json"
+                }
+            ]
+        }
+    }
+}
+```
+
+## Platform Thing Model (PlatTM)
+
+Referenced by the AppTM, the PlatTM models the computational platform running the SSA Thing and its peripherals. 
+For instance, an IoT temperature sensor may be implemented using a Raspberry Pi Pico W coupled with an analog temperature sensor, so its PlatTM should be made to reflect that.
+The PlatTM should also be modular and extensible, reflecting the hardware characteristics of the device in a way that is useful for the network.
+The PlatTM for the temperature sensor example should be a composition of the Raspberry Pi Pico W TM and the Analog Temperature Sensor TM, for instance.
+
+The EmbCTM models the specific instance of the SSA Embedded Core (SSAEmbC) instance running on the IoT device. The EmbCTM dictates the core interaction affordances implemented by the SSA Thing, independent of the specific application. (**TODO: insert wiki link**)
 
 3. The AppTM models the application code running on the SSAEmbC instance and its interaction affordances. Mutations of the AppTM can be requested according to the SSA Thing Model Mutation Protocol (**TODO: insert wiki link**) to trigger application code updates and configuration changes in SSA Things.
 
@@ -41,58 +158,6 @@ Represented in the class diagram above, an SSA Thing is an instantiation of its 
 ### Examples
 
 For instance, the AppTM for an SSA Temperature Sensor could be composed as such:
-
-``` json
-{
-    "@context": [
-        "https://www.w3.org/2022/wot/td/v1.1",
-        "https://raw.githubusercontent.com/w3c/wot-binding-templates/refs/heads/main/bindings/protocols/mqtt/context.jsonld"
-    ],
-    "@type": "tm:ThingModel",
-    "title": "tempSensor",
-    "version": {
-        "model": "0.1.0"
-    },
-    "links": [
-        {
-            "rel": "tm:submodel",
-            "href": "https://raw.githubusercontent.com/dvalnn/SmartSensorActuator/refs/heads/main/thing_models/runtimes/ssa_umqtt_core.tm.json",
-            "type": "application/tm+json",
-            "instanceName": "SSAEmbC"
-        },
-        {
-            "rel": "tm:submodel",
-            "href": "https://github.com/dvalnn/SmartSensorActuator/blob/main/thing_models/platforms/rpi_pico_w.tm.json",
-            "type": "application/tm+json",
-            "instanceName": "platform"
-        }
-    ],
-    "properties": {
-        "temperature": {
-            "type": "number",
-            "unit": "degree Celsius",
-            "readOnly": true,
-            "writeOnly": false,
-            "observable": true,
-            "description": "Temperature of the sensor",
-            "forms": [
-                {
-                    "href": "mqtt://{{MQTT_BROKER_ADDR}}",
-                    "mqv:filter": "ssa/{{THING_UUID_V4}}/properties/tempSensor/temperature",
-                    "mqv:retain": true,
-                    "mqv:qos": 1,
-                    "op": [
-                        "readproperty",
-                        "observeproperty",
-                        "unobserveproperty"
-                    ],
-                    "contentType": "application/json"
-                }
-            ]
-        }
-    }
-}
-```
 
 The base Thing models, in this case, are the SSA uMQTT Embedded Core (instance name SSAEmbC) and the Raspberry Pi Pico W Thing Model (instance name platform)
 The uMQTT Embedded Core is an implementation of the [Micropython Embedded Core](https://github.com/dvalnn/SmartSensorActuator/blob/main/thing_models/ssa_core.tm.json) 
