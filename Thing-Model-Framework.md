@@ -24,10 +24,10 @@ An AppTM used to instantiate a Thing Description (TD) for an SSA Thing is compos
 
 The AppTM may also extend from other Thing Models to inherit common properties or affordances. 
 Additionally, an AppTM can be modeled as a protocol-specific adaptation of a more generic Application TM, designated as "SSA Application Base" in the diagram.
-For instance, an MQTT-specific AppTM can extend a generic AppTM with metadata related to the [MQTT binding protocol template](link here). Things Descriptions that instantiate this composed AppTM will inherit all affordances from the generic AppTM, with the additional metadata required to interact with the Thing via MQTT added on top.
+For instance, an MQTT-specific AppTM can extend a generic AppTM with metadata related to the [MQTT binding protocol template](https://w3c.github.io/wot-binding-templates/bindings/protocols/mqtt/index.html). Things Descriptions that instantiate this composed AppTM will inherit all affordances from the generic AppTM, with the additional metadata required to interact with the Thing via MQTT added on top.
 
 An AppTM models the functionality of an application meant to run on an SSAEmbC instance and its interaction affordances.
-An instanced Thing, can be reconfigured by requesting a change of the AppTM that it points to.
+An Instanced Thing can be reconfigured by requesting a change of the AppTM that it points to.
 The SSA Network will then (try to) update the Thing's application code and configuration to match the new AppTM and re-register the Thing with the updated TD.
 This process is known as the SSA Thing Mutation Protocol (**TODO: insert wiki link**).
 
@@ -132,21 +132,22 @@ This process is known as the SSA Thing Mutation Protocol (**TODO: insert wiki li
 Referenced by the AppTM, the Platform Thing Model (PlatTM) models the computational platform running the SSA Thing and its peripherals. 
 
 For instance, the temperature sensor in the example above may be implemented using a Raspberry Pi Pico W coupled with an analog temperature sensor.
-The Platfrom Thing Model for this device should, therefore, be the composition of a TM for the Raspberry Pi Pico W and a TM for the analog temperature sensor being used.
+Therefore, the Platform Thing Model for this device should be the composition of a TM for the Raspberry Pi Pico W and a TM for the analog temperature sensor being used.
 
-As a general rule of thumb, Platform Thing Models should strive for a high level of detail in order to provide the network with relevant data about the hardware on the field.
-While this category of Thing Models may initially only serve as human-readable metadatafor users and developers, future work might enable analytics or code-generation mechanisms based on this information.
+As a general rule of thumb, Platform Thing Models should strive for a high level of detail to provide the network with relevant data about the hardware on the field.
+While this category of Thing Models may initially only serve as human-readable metadata for users and developers, future work might enable analytics or code-generation mechanisms based on this information.
 As such, the PlatTMs stored in an SSA Network should be sufficiently detailed to allow this research direction.
-A good approach might be to create PlatTMs as a sort of WoT/JSON-LD representation of the [Devicetree Project](https://www.devicetree.org/)
 
 ## PlatTM Modeling Rules
 
-- The PlatTM **must** include a "title" field to describe the Thing Model.
-- The PlatTM "title" field **should** be unique across the network when converted to lower-kebab-case.
-- The PlatTM **must** include a "version" field to track changes to the model.
-- The AppTM **must not** include any "id" field, as this is reserved for the EmbCTM to provide a unique identifier template for the Thing.
-- The PlatTM **should** only contain Property Affordances and no other kind of Interaction Affordance.
-- PlatTM Property Affordances **should** have the `"readOnly"` field set to `true`.
+- PlatTMs **must** include a "title" field to describe the Thing Model.
+- PlatTMs' "title" field **should** be unique across the network when converted to lower-kebab-case.
+- PlatTMs **must** include a "version" field to track changes to the model.
+- PlatTMs **must not** include any "id" field, as this is reserved for the EmbCTM to provide a unique identifier template for the Thing.
+- PlatTMs **should** only contain Property Interaction Affordances
+- PlatTMs' Property Affordances **should** have the `"readOnly"` field set to `true`.
+- PlatTMs' Property Affordances **should** have the `"writeOnly"` field set to `false`.
+- PlatTMs **may** use context extensions and semantic annotations to include additional metadata about the Thing into the model.
 
 ## PlatTM Examples
 
@@ -217,32 +218,48 @@ A good approach might be to create PlatTMs as a sort of WoT/JSON-LD representati
 }
 ```
 
----
+# SSA Embedded Core Thing Model
 
+An SSA Embedded Core Thing Model (EmbCTM) models the specific instance of the SSA Embedded Core Runtime implemented on the IoT device and its core interaction affordances regardless of the application-specific features.
 
-The EmbCTM models the specific instance of the SSA Embedded Core (SSAEmbC) instance running on the IoT device. The EmbCTM dictates the core interaction affordances implemented by the SSA Thing, independent of the specific application. (**TODO: insert wiki link**)
+EmbCTMs can be protocol-specific extensions of a more generic EmbCTM, designated as "SSA Core Base" in the diagram above.
+"Base" EmbCTMs help model SSA Runtimes that support multiple communication protocols, such as MQTT, CoAP, HTTP, etc., or a "family" of SSA Runtimes that share standard features and affordances.
 
-3. The AppTM models the application code running on the SSAEmbC instance and its interaction affordances. Mutations of the AppTM can be requested according to the SSA Thing Model Mutation Protocol (**TODO: insert wiki link**) to trigger application code updates and configuration changes in SSA Things.
+For instance, an SSA Embedded Core Runtime developed in micropython could support various communication protocols over different interfaces.
+In this case, the "core" runtime affordances would be modeled in a generic EmbCTM, while the protocol-specific bindings would be modeled in separate EmbCTMs that extend the "core" EmbCTM.
 
-2. Application Thing Model:
-    - The AppTM **must** include at least two entries in the "links" section for the PlatTM and the EmbCTM.
-    - The AppTM **must** conform to the same protocol bindings utilized by the EmbCTM, if applicable.
-    - The PlatTM link relation **should** be `"tm:submodel"`, and the link instance name **should** be `"platform"`.
-    - The EmbCTM link relation **should** be `"tm:submodel"`, and the link instance name **should** be `"SSAEmbC"`.
+Another use case for generic EmbCTMs is to model the core feature set desired for all devices in the network, such as a standard set of security features or a common set of device management affordances.
+All concrete EmbCTMs in the network (and, by extension, their concrete software implementations) would then extend this "top-level" EmbCTM to ensure that all devices in the network support the same core features.
 
-3. SSA Embedded Core Thing Model:
-    - The EmbCTM **must** include at least one entry in the "links" that point to the EdgeConTM.
-    - The EdgeConTM link relation **must** be `"controlledBy"`, and the link instance name **should** be `"SSAEdgeCon"`.
-    - EmbCTMs which include protocol-specific bindings **should** link to a protocol-agnostic EmbCTM used as a reference, using the link relation `"tm:extends"`.
-### Examples
+Finally, all software implementations of the SSA Embedded Core Runtime should conform to the [SSA Runtime Guidelines](link here) regardless of the specific features modeled in the EmbCTM.
 
-For instance, the AppTM for an SSA Temperature Sensor could be composed as such:
+## EmbCTM Modeling Rules
 
-The base Thing models, in this case, are the SSA uMQTT Embedded Core (instance name SSAEmbC) and the Raspberry Pi Pico W Thing Model (instance name platform)
-The uMQTT Embedded Core is an implementation of the [Micropython Embedded Core](https://github.com/dvalnn/SmartSensorActuator/blob/main/thing_models/ssa_core.tm.json) 
-Using MQTT as the communication protocol and JSON as the serialization format.
+- EmbCTMs **must** provide an "id" field as a template string, with placeholders for the Thing's id when instantiated.
+- EmbCTMs **may** provide the "id" field indirectly by extending a base EmbCTM that provides the template string.
+- EmbCTMs **must** include a "title" field to describe the Thing Model.
+- EmbCTMs' "title" field **should** be unique across the network when converted to lower-kebab-case.
+- EmbCTMs **must** include a "version" field to track changes to the model.
+- EmbCTMs that provide protocol-specific bindings **may** link to a protocol-agnostic EmbCTM used as a reference, using the link relation `"tm:extends"`.
+- EmbCTMs that provide protocol-specific bindings **must** link to their compatible EdgeConTM using the link relation `"controlledBy"`.
+- EmbCTMs **may** use context extensions and semantic annotations to include additional metadata about the Thing into the model.
 
-Regarding application-specific affordances, this TM lists only the "temperature" property, which WoT clients may read or observe. For more context, see the 
-[WoT MQTT Protocol Binding Template](https://w3c.github.io/wot-binding-templates/bindings/protocols/mqtt/index.html)
+TODO: Add EmbCTM examples
 
+# Edge Connector Thing Model
 
+An Edge Connector Thing Model (EdgeConTM) models the SSA Edge Connector, a software component meant to be deployed at the network's edge nodes to manage the lifecycle of SSA Things deployed in the field.
+In typical operation, the Edge Connector is responsible for registering, updating (mutating), and deregistering SSA Things in the network, as described in the SSA Thing Registration Protocol (**TODO: insert wiki link**) and the SSA Thing Mutation Protocol (**TODO: insert wiki link**).
+
+Edge connectors may also operate in "Proxy" or "Gateway" mode as intermediaries between the network's core and the field devices. This is useful when the field devices are not directly reachable from the core network or when the field devices are not capable of directly interacting with the core network via WoT protocols.
+
+Edge connector Thing Models should outline the API endpoints and interaction affordances that the Edge Connector exposes to the network's core and the API endpoints and interaction affordances that the Edge Connector uses to interact with the field devices.
+
+## EdgeConTM Modeling Rules
+
+- EdgeConTMs **must** include a "title" field to identify the Thing Model.
+- EdgeConTMs **must** include protocol bindings for all supported communication protocols.
+- EdgeConTMs **must** specify the affordance APIs for the lifecycle management of SSA Things.
+- EdgeConTMs **must** specify the affordance APIs for the proxy mode of operation, if applicable.
+- EdgeConTMs **may** include additional affordances for device management, security, and other features.
+- EdgeConTMs **may** use context extensions and semantic annotations to include additional metadata about the Thing into the model.
