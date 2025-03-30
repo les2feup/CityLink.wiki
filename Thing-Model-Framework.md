@@ -1,7 +1,7 @@
 # Overview
 
 While the Thing Model (TM) is only an (optional) extension of the [WoT Thing Description specification](https://www.w3.org/TR/wot-thing-description11/), it takes a central role in the Smart Sensor Actuator Architecture. 
-Every IoT device implementing the Smart Sensor Actuator framework (a.k.a SSA Thing) must be associated with a valid SSA Application Thing Model (AppTM). This Thing Model dictates what features the Thing implements and provides the template used to instantiate valid Thing Descriptions during the _registration_ and _mutation_ phases **(TODO: insert wiki link)**.
+Every IoT device implementing the Smart Sensor Actuator framework (a.k.a SSA Thing) must be associated with a valid SSA Application Thing Model (AppTM). This Thing Model dictates what features the Thing implements and provides the template used to instantiate the Things' Thing Description.
 
 [[https://github.com/dvalnn/SmartSensorActuator/blob/main/uml/tm_relations.png|alt=Thing Model framework class diagram]]
 
@@ -31,19 +31,19 @@ An Instanced Thing can be reconfigured by requesting a change of the AppTM that 
 The SSA Network will then (try to) update the Thing's application code and configuration to match the new AppTM and re-register the Thing with the updated TD.
 This process is known as the SSA Thing Mutation Protocol (**TODO: insert wiki link**).
 
-## AppTM Modeling Rules
+## Application Thing Model Constraints
 
-- AppTMs **must** include at least two entries in the "links" section for the PlatTM and the EmbCTM.
-- AppTMs **must** conform to the same protocol bindings utilized by the EmbCTM, if applicable.
+- AppTMs **must** include at least two entries in the `"links"` section for the PlatTM and the EmbCTM.
+- AppTMs **must** conform to the same protocol bindings utilized by the EmbCTM.
 - The PlatTM link relation **should** be `"tm:submodel"`, and the link instance name **should** be `"ssa:platform"`.
 - The EmbCTM link relation **should** be `"tm:submodel"`, and the link instance name **should** be `"ssa:runtime"`.
-- AppTMs **must** include a "title" field to describe the Thing Model.
-- AppTMs **must** include a "version" field to track changes to the model.
-- AppTMs' "title" field **should** be unique across the network When converted to lower-kebab-case.
-- AppTMs **must not** include any "id" field, as this is reserved for the EmbCTM to provide a unique identifier template for the Thing.
+- AppTMs **must** include a `"title"` field to describe the Thing Model.
+- AppTMs **must** include a `"version"` field to track changes to the model.
+- AppTMs' `"title"` field **should** be unique across the network When converted to lower-kebab-case.
+- AppTMs **must not** include an `"id"` field, as this is reserved for the EmbCTM to provide a unique identifier template for the Thing.
 - AppTMs **may** use context extensions and semantic annotations to include additional metadata about the Thing into the model.
 
-## AppTM Examples
+## Application Thing Model Examples
 
 ### Generic Temperature Sensor Application TM
 
@@ -138,18 +138,18 @@ As a general rule of thumb, Platform Thing Models should strive for a high level
 While this category of Thing Models may initially only serve as human-readable metadata for users and developers, future work might enable analytics or code-generation mechanisms based on this information.
 As such, the PlatTMs stored in an SSA Network should be sufficiently detailed to allow this research direction.
 
-## PlatTM Modeling Rules
+## Platform Thing Model Constraints
 
-- PlatTMs **must** include a "title" field to describe the Thing Model.
-- PlatTMs' "title" field **should** be unique across the network when converted to lower-kebab-case.
-- PlatTMs **must** include a "version" field to track changes to the model.
-- PlatTMs **must not** include any "id" field, as this is reserved for the EmbCTM to provide a unique identifier template for the Thing.
+- PlatTMs **must** include a `"title"` field to describe the Thing Model.
+- PlatTMs' `"title"` field **should** be unique across the network when converted to lower-kebab-case.
+- PlatTMs **must** include a `"version"` field to track changes to the model.
+- PlatTMs **must not** include any `"id"` field, as this is reserved for the EmbCTM to provide a unique identifier template for the Thing.
 - PlatTMs **should** only contain Property Interaction Affordances
 - PlatTMs' Property Affordances **should** have the `"readOnly"` field set to `true`.
 - PlatTMs' Property Affordances **should** have the `"writeOnly"` field set to `false`.
 - PlatTMs **may** use context extensions and semantic annotations to include additional metadata about the Thing into the model.
 
-## PlatTM Examples
+## Platform Thing Model Examples
 
 ### Temperature And Humidity Sensor Unit
 
@@ -233,13 +233,13 @@ All concrete EmbCTMs in the network (and, by extension, their concrete software 
 
 Finally, all software implementations of the SSA Embedded Core Runtime should conform to the [SSA Runtime Guidelines](link here) regardless of the specific features modeled in the EmbCTM.
 
-## EmbCTM Modeling Rules
+## SSa Embedded Core Thing Model Constraints
 
-- EmbCTMs **must** provide an "id" field as a template string, with placeholders for the Thing's id when instantiated.
-- EmbCTMs **may** provide the "id" field indirectly by extending a base EmbCTM that provides the template string.
-- EmbCTMs **must** include a "title" field to describe the Thing Model.
-- EmbCTMs' "title" field **should** be unique across the network when converted to lower-kebab-case.
-- EmbCTMs **must** include a "version" field to track changes to the model.
+- EmbCTMs **must** provide an `"id"` field as a template string, with placeholders for the Thing's id when instantiated.
+- EmbCTMs **may** provide the `"id"` field indirectly by extending a base EmbCTM that provides the template string.
+- EmbCTMs **must** include a `"title"` field to describe the Thing Model.
+- EmbCTMs' `"title"` field **should** be unique across the network when converted to lower-kebab-case.
+- EmbCTMs **must** include a `"version"` field to track changes to the model.
 - EmbCTMs that provide protocol-specific bindings **may** link to a protocol-agnostic EmbCTM used as a reference, using the link relation `"tm:extends"`.
 - EmbCTMs that provide protocol-specific bindings **must** link to their compatible EdgeConTM using the link relation `"controlledBy"`.
 - EmbCTMs **may** use context extensions and semantic annotations to include additional metadata about the Thing into the model.
@@ -255,9 +255,9 @@ Edge connectors may also operate in "Proxy" or "Gateway" mode as intermediaries 
 
 Edge connector Thing Models should outline the API endpoints and interaction affordances that the Edge Connector exposes to the network's core and the API endpoints and interaction affordances that the Edge Connector uses to interact with the field devices.
 
-## EdgeConTM Modeling Rules
+## Edge Connector Thing Model Constraints
 
-- EdgeConTMs **must** include a "title" field to identify the Thing Model.
+- EdgeConTMs **must** include a `"title"` field to identify the Thing Model.
 - EdgeConTMs **must** include protocol bindings for all supported communication protocols.
 - EdgeConTMs **must** specify the affordance APIs for the lifecycle management of SSA Things.
 - EdgeConTMs **must** specify the affordance APIs for the proxy mode of operation, if applicable.
