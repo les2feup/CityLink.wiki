@@ -15,17 +15,28 @@ Represented in the class diagram above, an SSA Thing is an instantiation of its 
 
 ## Modeling conventions and recommendations
 
-1. Application Thing Model:
-  - the AppTM **must** include at least two entries in the "links" section for the PlatTM and the EmbCTM.
-  - the AppTM **must** conform to the same protocol bindings utilized by the EmbCTM, if applicable.
-  - the PlatTM link relation **should** be `"tm:submodel"`, and the link instance name **should** be `"platform"`.
-  - the EmbCTM link relation **should** be `"tm:submodel"`, and the link instance name **should** be `"SSAEmbC"`.
+1. General recommendations:
+    - Thing Models **should** use placeholders to model instance-specific metadata to be replaced when instantiating TDs.
+    - Thing Models **should** be as self-contained as possible and link to related Thing Models via the "extension" and "import" mechanisms, per the WoT TD specification.
+ 
+2. Application Thing Model:
+    - The AppTM **must** include at least two entries in the "links" section for the PlatTM and the EmbCTM.
+    - The AppTM **must** conform to the same protocol bindings utilized by the EmbCTM, if applicable.
+    - The PlatTM link relation **should** be `"tm:submodel"`, and the link instance name **should** be `"platform"`.
+    - The EmbCTM link relation **should** be `"tm:submodel"`, and the link instance name **should** be `"SSAEmbC"`.
 
-2. SSA Embedded Core Thing Model:
-  - TODO
+3. SSA Embedded Core Thing Model:
+    - The EmbCTM **must** include at least one entry in the "links" that point to the EdgeConTM.
+    - The EdgeConTM link relation **must** be `"controlledBy"`, and the link instance name **should** be `"SSAEdgeCon"`.
+    - EmbCTMs which include protocol-specific bindings **should** link to a protocol-agnostic EmbCTM used as a reference, using the link relation `"tm:extends"`.
 
-3. Platform Thing Model:
-  - TODO
+4. Platform Thing Model:
+    - The PlatTM **should** only contain Property Affordances and no other kind of Interaction Affordance.
+    - PlatTM Property Affordances **should** have the `"readOnly"` field set to `true`.
+    - PlatTM Property Affordances **should** have either a `"const"` or `"default"` value.
+
+5. Additional Notes:
+   - As a general rule of thumb, Platform Thing Models should strive for a high level of detail in order to provide the network with relevant data about the hardware on the field. While this category of Thing Models may initially only serve as human-readable metadata, future work might be done to enable analytics or code-generation mechanisms based on this information. As such, the PlatTMs stored in an SSA Network should be sufficiently detailed to allow this research direction. A good approach might be to create PlatTMs as a sort of WoT/JSON-LD representation of the [Devicetree Project](https://www.devicetree.org/)
 
 ### Examples
 
@@ -85,7 +96,7 @@ For instance, the AppTM for an SSA Temperature Sensor could be composed as such:
 
 The base Thing models, in this case, are the SSA uMQTT Embedded Core (instance name SSAEmbC) and the Raspberry Pi Pico W Thing Model (instance name platform)
 The uMQTT Embedded Core is an implementation of the [Micropython Embedded Core](https://github.com/dvalnn/SmartSensorActuator/blob/main/thing_models/ssa_core.tm.json) 
-using MQTT as the communication protocol and JSON as the serialization format.
+Using MQTT as the communication protocol and JSON as the serialization format.
 
 Regarding application-specific affordances, this TM lists only the "temperature" property, which WoT clients may read or observe. For more context, see the 
 [WoT MQTT Protocol Binding Template](https://w3c.github.io/wot-binding-templates/bindings/protocols/mqtt/index.html)
