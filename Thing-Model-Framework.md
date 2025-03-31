@@ -148,7 +148,7 @@ The extra SSA context is also used to provide the `"ssa:merge"` object that the 
         {
             "ssn": "http://www.w3.org/ns/ssn/",
             "sosa": "http://www.w3.org/ns/sosa/",
-            "ssa": "https://example.org/ssa/context/v1"
+            "ssa": "https://example.org/ssa/context/v1/"
         }
     ],
     "@type": "tm:ThingModel",
