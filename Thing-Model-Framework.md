@@ -4,7 +4,7 @@ While the Thing Model (TM) is only an (optional) extension of the [WoT Thing Des
 
 Every SSA Thing in the network must be associated with a valid SSA Application Thing Model (AppTM). This Thing Model dictates what features the Thing implements and provides the template used to instantiate valid Thing Descriptions during the _registration_ and _mutation_ phases **(TODO: insert wiki link)**.
 
-[[https://github.com/dvalnn/SmartSensorActuator/blob/main/uml/tm_relations.png|alt=Thing Model framework class diagram]]
+[[https://github.com/dvalnn/SmartSensorActuator/blob/main/uml/tm_relations.png| Thing Model framework class diagram]]
 
 The class diagram above reflects the relationships between the different types of Thing Models in the SSA framework.
 The relationships between the different types of Thing Models enforce a modular and extensible architecture while capturing as much information as possible about the devices in the network that can then be used for analytics, code generation, and other purposes in the future.
