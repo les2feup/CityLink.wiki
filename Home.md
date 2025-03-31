@@ -11,21 +11,21 @@ SSA IoT Networks (or only SSA Networks) are based on the edge computing paradigm
 
 - **Semantic Interoperability**: SSA Networks annotate data semantically using JSON-LD and the WoT context, enabling machine-readable interactions and more sophisticated data integration.
 
-- **Standardized Communication Interfaces**: By adopting the WoT properties–actions–events paradigm, SSA Things communicate in a uniform manner.
+- **Standardized Communication Interfaces**: SSA Things communicate uniformly by adopting the WoT properties–actions–events paradigm.
 
 - **Automated Bootstraping**: New devices are automatically recognized and registered via the [[SSA registration protocol | link missing]], ensuring seamless integration into the network.
 
-- **Over-the-Air Updates**: SSA Edge Nodes are able to push updates of application code to SSA Things, adapting their behaviour to new variables or just updating the existing functionality. Depending on the SSA Embedded Core implementation running on the Thing, full firmware updates may also be supported.
+- **Over-the-Air Updates**: SSA Edge Nodes can push application code updates to SSA Things, adapting their behavior to new variables or updating existing functionality. Complete firmware updates may also be supported depending on the SSA Embedded Core implementation running on the Thing.
 
-- **Linked Data Integration**: The use of Linked Data principles allows for with graph/linked data databases, supporting advanced querying through APIs such as SPARQL and easy evolution of data models by introducing new vocabolaries and web ontologies.
+- **Linked Data Integration**: Using Linked Data principles allows for graph/linked data databases, supporting advanced querying through APIs such as SPARQL and easy evolution of data models by introducing new vocabularies and web ontologies.
 
 # SSA Network Architectures
 
-SSA Edge Nodes can operate in different modes. Below, we detail two primary configurations: the standard (non-proxy) mode and the proxy mode. In proxy mode, an additional intermediary component—the SSA WoT Proxy—facilitates communication and further decouples field devices from edge functionalities.
+SSA Edge Nodes can operate in different modes. Below, we've included two primary configurations: the standard (non-proxy) and proxy modes. In proxy mode, an additional intermediary component—the SSA WoT Proxy—facilitates communication and further decouples field devices from edge functionalities.
 
 ## Standard Mode Overview
 
-In the standard deployment, SSA Things communicate directly with the network using WoT protocols. The following diagram is a representation of the components involved in this mode of operation.
+In the standard deployment, SSA Things communicate directly with the network using WoT protocols. The following diagram represents the components involved in this mode of operation.
 
 [[ https://github.com/dvalnn/SmartSensorActuator/blob/main/uml/component_selfd.png | standard mode class diagram ]]
 
@@ -35,14 +35,15 @@ The central elements include:
 
 - **SSA Edge Connector**: A network node that manages device registration, lifecycle management, and over-the-air updates by interfacing with registries.
 
-- **Thing and App Registries**: These maintain Thing Descriptions/Models and store application code respectively, enabling edge nodes to fetch the required data for bootstraping and updating SSA Things. These may be local to the node or cloud based services.
+- **Thing and App Registries**: These maintain Thing Descriptions/Models and store application code, respectively, enabling edge nodes to fetch the required data for bootstrapping and updating SSA Things. These may be local to the node or cloud-based services.
 
 ## Proxy Mode Operation
 
-The proxy mode introduces an additional layer—the SSA WoT Proxy—which hosts a replica of the SSA Thing's state and hosts it's affordances to the network. The WoT Proxy is instantiated and updated in real time by the SSA Edge Connector which assumes a more active role of receiving state updates from the Thing and forwarding network requests like action invocations or property writes.
+The proxy mode introduces an additional layer—the SSA WoT Proxy—which hosts a replica of the SSA Thing's state and hosts its affordances to the network. The WoT Proxy is instantiated and updated in real-time by the SSA Edge Connector, which assumes a more active role in receiving state updates from the Thing and forwarding network requests like action invocations or property writes.
 
-This mode of operation is suitable for Things that communicate over communication protocols that do not adequately translate to the web tecnologies endorsed by the WoT standard. By hosting a virtual proxy of the Thing in the edge node, Things may communicate a multitude of different protocols, with the network's edge nodes, in a transparent manner to the remaining network elements.
+This mode of operation is suitable for Things that communicate over protocols that do not adequately translate to the web technologies endorsed by the WoT standard (it might be appropriate to proxy things that communicate over LoRa or SigFox, for instance, or other protocols without WoT bindings).
+Hosting a virtual proxy of the SSA Thing ensures transparent communication between Things and the network.
 
-This network architecture is illustrated by the component diagram bellow:
+The component diagram below illustrates this network architecture:
 
 [[ https://github.com/dvalnn/SmartSensorActuator/blob/main/uml/component_proxy.png | proxy mode class diagram ]]
