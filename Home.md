@@ -10,6 +10,15 @@ IoT devices that run an SSA Embedded Core instance are designated as SSA Things.
 
 A Smart Sensor Actuator Edge Connector manages the lifecycle of SSA Things in the network, instantiates Thing Descriptions, and hosts proxy interfaces for Things that cannot directly communicate via WoT protocols.
 
+# Top-Level System Architecture
+
+The following component diagrams outline an SSA Network's basic elements in proxy and non-proxy modes.
+
+[[ https://github.com/dvalnn/SmartSensorActuator/blob/main/uml/component_selfd.png | non-proxy mode class diagram ]]
+[[ https://github.com/dvalnn/SmartSensorActuator/blob/main/uml/component_proxy.png | proxy mode class diagram ]]
+
+# Feature Overview
+
 SSA-IoT networks that operate according to the benefit from the following feature set:
 - **Semantic interoperability of data**, facilitated by JSON-LD and the WoT context.
 - **Standardized communication interfaces** between IoT devices powered by the WoT's properties-actions-events paradigm.
