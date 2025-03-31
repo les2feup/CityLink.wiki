@@ -9,21 +9,23 @@ SSA IoT Networks (or only SSA Networks) are based on the edge computing paradigm
 
 # Characteristics of an SSA Network
 
-A Smart Sensor Actuator network differs from a traditional IoT network as it provides an extra set of services necessary for large scale deployments for the context of Industrial IoT or Smart City projects.
+A Smart Sensor Actuator network differs from a traditional IoT network as it provides an extra set of services necessary for large-scale deployments in Industrial IoT or Smart City projects.
 
 As previously mentioned, SSA Networks operate on top of the W3C Web of Things, a W3C Recommendation for the Internet of Things created to tackle IoT fragmentation by introducing semantic interoperability.
-The WoT also provides a powerfull data model capable of describing the communication APIs for different devices via the properties-actions-events paradigm in a human-readable manner that is also easily parsed by machines.
+The WoT also provides a powerful data model capable of describing the communication APIs for different devices via the properties-actions-events paradigm in a human and machine-readable manner.
 
 # Standard Deployment
-
-TODO-------
 
 [[ https://github.com/dvalnn/SmartSensorActuator/blob/main/uml/component_selfd.png | non-proxy mode class diagram ]]
 
 The component diagram above shows a deployment example for an SSA Network.
-The Smart Sensor Actuator Embedded Core (EmbC) is a software component (typically) developed for low-power embedded platforms that provides a runtime for SSA-WoT applications.
-SSA-WoT applications are pieces of software that implement a core set of functionality to interact with SSA Edge Connector nodes and provide communication APIs based on WoT Interaction Affordances.
-IoT devices that run an SSA Embedded Core instance are designated as SSA Things.
+The main software component of SSA Things is the Embedded Core (EmbC).
+It is (typically) developed for low-power embedded platforms and provides the basic feature set for developing and deploying SSA-WoT applications.
+SSA-WoT applications, powered by the Embedded Core runtime, implement the functionalities necessary for interaction with the SSA Edge Connector nodes. 
+The runtime ensures that SSA Things can be automatically recognized by the network when first deployed on the field, support over-the-air updates and/or configuration changes, and adhere to the WoT API design.
+
+--------
+TODO
 
 A Smart Sensor Actuator Edge Connector manages the lifecycle of SSA Things in the network, instantiates Thing Descriptions, and hosts proxy interfaces for Things that cannot directly communicate via WoT protocols.
 
