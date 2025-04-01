@@ -367,7 +367,9 @@ Finally, all SSA Embedded Core Runtime software implementations should conform t
 - EmbCTMs that provide protocol-specific bindings **may** link to a protocol-agnostic EmbCTM used as a reference, using the link relation `"tm:extends"`.
 - EmbCTMs that provide protocol-specific bindings **must** link to their compatible EdgeConTM using the link relation `"controlledBy"`.
 
-TODO: Add EmbCTM examples
+## Embedded Core Thing Model Examples
+
+EmbCT examples can be found in the [main branch of the project repository](https://github.com/dvalnn/SmartSensorActuator/tree/main/thing_models/runtimes) under the thing_models/runtimes directory.
 
 # Edge Connector Thing Model
 
