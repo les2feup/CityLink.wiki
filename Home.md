@@ -20,3 +20,5 @@ The CityLink framework is composed of three main components:
 
 3. **Thing Model Framework**: The framework that provides the necessary data models and protocols for representing and communicating with the End Nodes and Edge Nodes.
 
+![arquitetura](https://github.com/user-attachments/assets/29f827d1-4cd1-4b5b-ae87-e09b39e3c3b5)
+
